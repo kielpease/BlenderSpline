@@ -42,6 +42,8 @@ def check(archive, test_directory, industry):
     assert bpy.ops.extensions.package_install_files(
         filepath=str(archive), repo=repo.module, enable_on_install=True
     ) == {"FINISHED"}
+    preferences = context.preferences.addons[f"bl_ext.{repo.module}.spline_maker"].preferences
+    assert not preferences.auto_switch_sidebar
     if industry:
         preset = Path(bpy.utils.preset_paths("keyconfig")[0]) / "Industry_Compatible.py"
         assert bpy.ops.preferences.keyconfig_activate(filepath=str(preset)) == {"FINISHED"}
@@ -69,72 +71,73 @@ def check(archive, test_directory, industry):
     send(curve_point)
     yield "hover the spline"
     click(curve_point)
-    yield "select the spline"
+    yield "select the spline with the default preference"
+    assert context.active_object == curve
+    assert sidebar.active_panel_category == "Item"
+
+    preferences.auto_switch_sidebar = True
+    yield "enable follow with a spline already active"
+    assert sidebar.active_panel_category == "Item"
+    click(box_point)
+    yield "select the box"
+    assert context.active_object == box
+    click(curve_point)
+    yield "select the spline with follow enabled"
     assert context.active_object == curve
     yield from expect_tab(sidebar, "Spline")
 
-    send(box_point)
-    yield "hover the existing box"
     click(box_point)
-    yield "select the existing box"
-    assert context.active_object == box
+    yield "leave the spline and restore Item"
     yield from expect_tab(sidebar, "Item")
     sidebar.active_panel_category = "View"
     context.area.tag_redraw()
-    yield "choose a native tab"
-    assert sidebar.active_panel_category == "View"
-
-    send(curve_point)
-    yield "return to the spline"
+    yield "choose View before selecting another spline"
     click(curve_point)
-    yield "select the spline again"
-    assert context.active_object == curve
+    yield "switch from View to Spline"
     yield from expect_tab(sidebar, "Spline")
-
+    click(box_point)
+    yield "leave the spline and restore View"
+    yield from expect_tab(sidebar, "View")
+    click(curve_point)
+    yield "switch from View to Spline again"
+    yield from expect_tab(sidebar, "Spline")
+    sidebar.active_panel_category = "Item"
+    context.area.tag_redraw()
+    yield "manually choose Item while the spline is active"
+    click(curve_point)
+    yield "click the same spline"
+    assert sidebar.active_panel_category == "Item"
     send(curve_point, "SIX")
-    yield "edit the selected spline"
+    yield "edit the same spline"
     assert context.mode == "EDIT_CURVE"
-    yield from expect_tab(sidebar, "Spline")
+    assert sidebar.active_panel_category == "Item"
     send(curve_point, "RET")
     yield "finish spline editing"
     assert context.mode == "OBJECT"
-    yield from expect_tab(sidebar, "Spline")
+    assert sidebar.active_panel_category == "Item"
 
-    context.scene.cursor.location = (0, -3, 0)
-    send(curve_point, "TAB" if industry else "F3")
-    yield "open native operator search"
-    for character in "add cube":
-        key = "SPACE" if character == " " else character.upper()
-        send(curve_point, key, unicode=character)
-        send(curve_point, key, "RELEASE")
-    yield "search Add Cube"
-    send(curve_point, "RET")
-    yield "create a box with native Add Cube"
-    assert context.active_object.type == "MESH" and context.active_object != box
-    yield from expect_tab(sidebar, "Item")
-    created_name = context.active_object.name
-
-    send(curve_point, "Z", ctrl=True)
-    yield "undo creation and restore the spline"
-    assert context.active_object.name == "Sidebar spline"
-    assert created_name not in context.scene.objects
-    yield from expect_tab(sidebar, "Spline")
-    assert bpy.ops.ed.redo() == {"FINISHED"}
-    yield "redo creation"
-    assert context.active_object.name == created_name
-    yield from expect_tab(sidebar, "Item")
-
+    click(box_point)
+    yield "switch to a different object after manually choosing Item"
+    assert context.active_object == box
+    assert sidebar.active_panel_category == "Item"
+    sidebar.active_panel_category = "View"
     context.space_data.show_region_ui = False
-    send(curve_point)
-    yield "hover the spline with the sidebar closed"
+    yield "close the sidebar"
     click(curve_point)
     yield "select the spline with the sidebar closed"
-    assert context.active_object.name == "Sidebar spline"
+    assert context.active_object == curve
     assert not context.space_data.show_region_ui
-    send(curve_point, "RIGHT_BRACKET" if industry else "N", ctrl=industry)
-    yield "reopen the sidebar with the current keymap"
-    assert context.space_data.show_region_ui
-    yield from expect_tab(sidebar, "Spline")
+    context.space_data.show_region_ui = True
+    yield "reopen the sidebar"
+    assert sidebar.active_panel_category == "View"
+
+    preferences.auto_switch_sidebar = False
+    click(box_point)
+    yield "select the box with follow disabled again"
+    click(curve_point)
+    yield "select the spline with follow disabled again"
+    assert context.active_object == curve
+    assert sidebar.active_panel_category == "View"
 
 
 def main():

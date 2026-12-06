@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2 - 2026-12-06
+
+- Preserve the active sidebar tab by default. Add an opt-in switch to Spline, with restoration of the previous tab on non-spline selection.
+- [Release notes and Draw Spline menu screenshot](docs/releases/1.1.2.md).
+
 ## 1.1.0 — 2026-11-27
 
 - Add Circle profile Sides (3–1024, default 32) and independent Roll (default 0°).

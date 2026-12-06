@@ -351,3 +351,7 @@ Repeat the checks against the final release ZIP. Install in a clean Blender prof
 - Extension package validation and build when available.
 
 Automated/background checks do not establish correctness of mouse picking, cursor feedback, gizmos, or navigation. Each release must list manual tests actually run and remaining limitations.
+
+## 1.1.2 sidebar selection - 2026-12-06
+
+Owner accepted the tested ZIP. Blender 5.2.5 LTS for Windows passed background smoke tests and the sidebar viewport regression with Default and Industry Compatible keymaps. Checked the default-off preference, opt-in switching, restoration of Item and View, manual tab choice, repeated clicks, Edit Mode transitions, and a closed sidebar. Exact 5.2.4 and an upgrade through the official repository remain unverified.

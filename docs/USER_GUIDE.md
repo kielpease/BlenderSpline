@@ -29,7 +29,7 @@ You can orbit, pan, or zoom during drawing. Click placement works best when you 
 
 Select an editable Bézier curve in Object Mode and press **6** or use **Edit Spline** in the **Spline** sidebar. **6** enters Vertex mode with **Q Select** active. With a single curve selected, **1**, **2**, and **3** can enter the corresponding level directly. In Curve Edit Mode, **Q** also enters Spline Select from a native tool. The level buttons and tool icons in **Edit Spline** provide the same actions.
 
-With the viewport sidebar open, selecting the curve switches it to **Spline**. Selecting or adding a mesh from the **Spline** tab switches it back to Blender’s **Item** tab.
+Starting in **1.1.1**, the sidebar stays on the tab you choose. To switch to **Spline** when selecting a different editable Bezier curve, enable **Auto-switch to Spline Panel on Selection** under **Edit > Preferences > Add-ons > Spline**. The option only switches tabs while the sidebar is open. In **1.1.2**, selecting a non-spline restores the tab Spline replaced. Manually choosing another tab takes priority.
 
 | Key | Level | Behavior |
 | --- | --- | --- |
