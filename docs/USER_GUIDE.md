@@ -19,6 +19,10 @@ Expand **Spline** under **Add-ons** to find the **Website** link to the GitHub r
 3. Press **Backspace** or **Ctrl+Z** to remove the last preview point. Right-click or press **Enter** after at least two vertices to finish an open spline. To close a spline with three or more vertices, click its first point. Click-drag from that first point to set linked handles at the seam.
 4. Press **Esc** or click **Cancel** to discard the drawing. Once the spline is finished, Blender Undo removes the created curve object in one step.
 
+You can also press **T** to show the left viewport toolbar, click and hold **Add Cube**, and choose **Draw Spline** from the primitive-tool flyout.
+
+![Draw Spline in the left toolbar primitive-tool flyout](images/draw-spline-toolbar.png)
+
 ![Draw Spline with a Bézier icon at the bottom of Blender’s Add Curve submenu](images/draw-spline-menu.png)
 
 ![A drawing preview with an arched top, straight sides, and the first anchor ready to close the outline](images/draw-spline.png)
