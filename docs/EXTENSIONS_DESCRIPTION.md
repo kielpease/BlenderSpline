@@ -1,11 +1,12 @@
-Spline is a simple and classic way to draw and edit splines in Blender. Draw native Bézier curves with straight edges and smooth arcs, then edit vertices, segments, individual splines, or the whole curve in the 3D Viewport.
+A simple and classic way to draw and edit Blender bezier curves. Draw native Bézier curves with straight edges and smooth arcs, then edit vertices, segments, individual splines, or the whole curve in the 3D Viewport.
 
 ## Start drawing a spline
 
 1. Switch to **Object Mode** in the **3D Viewport**.
-2. Choose **Add → Curve → Draw Spline**, or open the **Spline** sidebar tab and click **Draw Spline**. Open the sidebar with **N** in the Default keymap or **Ctrl+]** in Industry Compatible.
-3. Click to place a corner. Click-drag to pull linked Bézier handles. The starting view fixes the drawing plane at the 3D cursor's depth.
-4. Right-click or press **Enter** after at least two vertices to finish an open path. To close a path with at least three vertices, click its first vertex; click-drag there to adjust its closing handles.
+2. Choose **Add → Curve → Draw Spline**, or open the **Spline** sidebar tab and click **Draw Spline**. You can also press **T** to show the left toolbar, click and hold **Add Cube**, and choose **Draw Spline** from the primitive-tool flyout. Open the sidebar with **N** in the Default keymap or **Ctrl+]** in Industry Compatible.
+3. In perspective or an angled orthographic view, choose **View Plane** (default), **XY**, **XZ**, or **YZ** in the **Drawing Plane** dropdown. Find it in the Spline sidebar or the active Draw Spline tool settings. Standard orthographic views choose their matching plane automatically and show **Auto · Orbit to choose**.
+4. Click to place a corner or click-drag to pull linked Bézier handles. The drawing plane passes through the 3D cursor and stays fixed once drawing starts.
+5. Right-click or press **Enter** after at least two vertices to finish an open path. To close a path with at least three vertices, click its first vertex or click-drag there to adjust its closing handles.
 
 Hold **Shift** for 45° direction steps, or to snap the first point to the drawing-plane grid. **Backspace** or **Ctrl+Z** removes the last preview point. **Esc** cancels the unfinished drawing. Orbit, pan, and zoom remain available.
 
@@ -41,4 +42,4 @@ With one editable Bézier curve selected in Object Mode, **1**, **2**, and **3**
 
 Spline edits one all-Bézier curve object at a time. Tight or intersecting profile sweeps can overlap. See the [full user guide and current development notes](https://github.com/kielpease/BlenderSpline/blob/main/docs/USER_GUIDE.md) and [feature demos](https://github.com/kielpease/BlenderSpline#feature-demos).
 
-By **Pease Technology**. Licensed under **GPL-3.0-or-later**. Version **1.1.0** was accepted by the owner and checked on Blender **5.2.5 LTS for Windows**. The 1.0.0 baseline was tested on 5.2.4 LTS with Default and Industry Compatible keymaps. See the [validation records](https://github.com/kielpease/BlenderSpline/blob/main/docs/TEST_PLAN.md) for exact coverage; compatibility outside the recorded environments is unverified.
+By **Pease Technology**. Licensed under **GPL-3.0-or-later**. Spline **1.1.3** was verified on Blender **5.2.5 LTS for Windows** with the Default and Industry Compatible keymaps. The [validation records](https://github.com/kielpease/BlenderSpline/blob/main/docs/TEST_PLAN.md) describe the tested workflows.

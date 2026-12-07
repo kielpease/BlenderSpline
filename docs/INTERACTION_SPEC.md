@@ -8,7 +8,7 @@ Primary target: Blender 5.2.4 LTS, Windows. The owner uses 3ds Max and values co
 
 Required entry: Add → Curve → Draw Spline. Desired additional entry: existing toolbar Add flyout. Blender integration for that specific flyout must be investigated rather than assumed.
 
-Capture a drawing plane facing the initial viewport, passing through the 3D cursor. Top/bottom use XY, front/back XZ, left/right YZ; angled views use their view orientation. Plane local X/Y follow screen right/up at invocation. Store the curve in local coordinates so ordinary object transforms remain possible.
+The drawing plane passes through the 3D cursor when drawing starts. Standard orthographic views choose their plane automatically. Top and Bottom use XY, Front and Back use XZ, and Left and Right use YZ. In perspective or angled orthographic views, the Drawing Plane dropdown offers View Plane (default), XY, XZ, and YZ. World-aligned choices constrain drawing to the two named axes. View Plane follows screen right and up at invocation. Store the curve in the plane’s local coordinates so ordinary object transforms remain possible.
 
 All placement occurs on this fixed plane. Orbit/pan/zoom remain available; orbiting never rotates the plane. If a view ray becomes nearly parallel to the plane, indicate unavailable placement instead of producing extreme coordinates.
 

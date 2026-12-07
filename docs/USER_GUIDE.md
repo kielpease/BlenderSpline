@@ -21,6 +21,8 @@ Expand **Spline** under **Add-ons** to find the **Website** link to the GitHub r
 
 You can also press **T** to show the left viewport toolbar, click and hold **Add Cube**, and choose **Draw Spline** from the primitive-tool flyout.
 
+In perspective and angled orthographic views, set **Drawing Plane** to **View Plane** (default), **XY**, **XZ**, or **YZ** before placing points. Find the dropdown in the **Spline** sidebar or in the active Draw Spline tool settings at the top of the viewport. The 3D cursor sets the depth, and the plane stays fixed once drawing starts. Standard orthographic views choose their matching plane automatically and show **Auto · Orbit to choose**.
+
 ![Draw Spline in the left toolbar primitive-tool flyout](images/draw-spline-toolbar.png)
 
 ![Draw Spline with a Bézier icon at the bottom of Blender’s Add Curve submenu](images/draw-spline-menu.png)

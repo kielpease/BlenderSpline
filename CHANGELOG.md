@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3 - 2026-12-07
+
+- Choose View Plane (default), XY, XZ, or YZ in perspective or angled orthographic views. Standard orthographic views select their plane automatically and show a hint to orbit for more choices.
+- The Drawing Plane label fits above the dropdown in narrow sidebars.
+- Updated the tagline to describe Bézier curve drawing and editing.
+- [Release notes](docs/releases/1.1.3.md).
+
 ## 1.1.2 - 2026-12-06
 
 - Preserve the active sidebar tab by default. Add an opt-in switch to Spline, with restoration of the previous tab on non-spline selection.

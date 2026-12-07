@@ -8,7 +8,7 @@ import bpy
 import gpu
 from bpy_extras.view3d_utils import location_3d_to_region_2d
 
-from .drawing_probe import draw_batch
+from .drawing_probe import draw_batch, refresh_plane_setting
 from . import segment_selection, region_selection
 
 _handler = None
@@ -38,6 +38,7 @@ def draw():
     from .ui import follow_active_object
     from .vertex_selection import selection_active
     follow_active_object(context)
+    refresh_plane_setting(context)
     if (selection_active(context) and context.space_data.overlay.display_handle != "NONE"
             and not bpy.app.timers.is_registered(sync_native_handles)):
         bpy.app.timers.register(sync_native_handles)

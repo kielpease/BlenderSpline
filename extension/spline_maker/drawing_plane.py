@@ -7,15 +7,31 @@ from dataclasses import dataclass
 from math import atan2, cos, floor, hypot, isfinite, pi, sin
 
 from bpy_extras import view3d_utils
-from mathutils import Vector
+from mathutils import Euler, Quaternion, Vector
 from mathutils.geometry import interpolate_bezier
 
 
 DRAWING_PLANE_KEY = "spline_maker_drawing_plane"
 DRAWING_PLANE_XY = "LOCAL_XY"
+_WORLD_PLANE_ROTATIONS = {
+    "XY": Quaternion(),
+    "XZ": Euler((pi / 2, 0, 0)).to_quaternion(),
+    "YZ": Euler((pi / 2, 0, pi / 2)).to_quaternion(),
+}
+
+
+def offers_plane_choice(view):
+    return view.is_perspective or not view.is_orthographic_side_view
 
 
 class DrawingPlane:
+    @classmethod
+    def from_view(cls, origin, view, choice):
+        rotation = view.view_rotation
+        if offers_plane_choice(view):
+            rotation = _WORLD_PLANE_ROTATIONS.get(choice, rotation)
+        return cls(origin, rotation)
+
     def __init__(self, origin, rotation):
         self.origin = origin.copy()
         self.rotation = rotation.normalized()
@@ -50,7 +66,7 @@ def viewport_grid_spacing(context, plane):
     base = overlay.grid_scale_unit
     view = context.region_data
     if (base <= 0 or context.scene.unit_settings.system != "NONE"
-            or not view.is_orthographic_side_view
+            or offers_plane_choice(view)
             or abs(plane.normal.dot(view.view_rotation @ Vector((0, 0, 1)))) < 1 - 1e-5):
         return base
     # Match the prominent grid interval in Blender's unitless axis view.

@@ -116,6 +116,7 @@ def run(module):
         assert bpy.ops.spline_maker.switch_tangent_tool(target="MOVE") == {"FINISHED"}
         assert bpy.ops.object.mode_set(mode="OBJECT") == {"FINISHED"}
         assert bpy.ops.wm.tool_set_by_id(name=module.drawing_probe.SplineMakerDrawTool.bl_idname) == {"FINISHED"}
+        context.window_manager.spline_maker_drawing_plane = "XZ"
         context.window_manager.spline_maker_selection_level = "REGION"
         context.window_manager.spline_maker_vertex_rotation = "TANGENTS"
         context.window_manager.spline_maker_bright_curves = False
@@ -142,6 +143,7 @@ def run(module):
     assert not module.make_planar.has_drawing_plane(bpy.data.objects["Saved closed curve"].data)
 
     manager = context.window_manager
+    assert manager.spline_maker_drawing_plane == "VIEW"
     assert manager.spline_maker_selection_level == "VERTEX"
     assert manager.spline_maker_vertex_rotation == "GROUP"
     assert manager.spline_maker_bright_curves

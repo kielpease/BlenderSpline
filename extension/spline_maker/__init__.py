@@ -25,6 +25,7 @@ CLASSES = (
 def register():
     for cls in CLASSES:
         bpy.utils.register_class(cls)
+    drawing_probe.register_settings()
     for tool in feasibility.WORKSPACE_TOOLS:
         bpy.utils.register_tool(tool)
     bpy.utils.register_tool(drawing_probe.SplineMakerDrawTool, after={"builtin.primitive_cube_add"})
@@ -52,6 +53,7 @@ def unregister():
     bpy.types.VIEW3D_MT_curve_add.remove(ui.draw_curve_add_menu)
     feasibility.unregister_curve_shortcuts()
     bpy.utils.unregister_tool(drawing_probe.SplineMakerDrawTool)
+    drawing_probe.unregister_settings()
     for tool in reversed(feasibility.WORKSPACE_TOOLS):
         bpy.utils.unregister_tool(tool)
     for cls in reversed(CLASSES):

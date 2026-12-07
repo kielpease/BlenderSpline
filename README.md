@@ -2,9 +2,9 @@
 
 Spline is a simple and classic way to draw and edit splines in Blender. Draw native Bézier curves with straight edges and smooth arcs, then edit vertices, segments, individual splines, or the whole curve in the 3D Viewport.
 
-**Version 1.1.0** · By **Pease Technology** · Owner accepted on 2026-11-27. This update was checked on **Blender 5.2.5 LTS for Windows**; the 1.0.0 baseline was tested on 5.2.4 LTS with Default and Industry Compatible keymaps. [Validation scope](docs/TEST_PLAN.md#110-circle-controls-sidebar-contrast-and-usage-information--2026-11-27)
+**Version 1.1.3** · By **Pease Technology** · Tested on **Blender 5.2.5 LTS for Windows** with Default and Industry Compatible keymaps. [Validation scope](docs/TEST_PLAN.md#113-drawing-plane-choices)
 
-**New in 1.1.0:** Circle profiles gain **Sides** (3–1024, default 32) and their own **Roll** (default 0°), and the sidebar uses darker shaded boxes. On older profiles, click **Update Profile** to enable the new controls while keeping existing dimensions. [Release notes](CHANGELOG.md)
+In perspective or an angled orthographic view, choose **View Plane**, **XY**, **XZ**, or **YZ** before drawing. Standard orthographic views select their drawing plane automatically. [Release notes](docs/releases/1.1.3.md)
 
 ![A Blender viewport demo showing a Bézier outline drawn from the Add menu, then edited by moving a segment and adjusting a handle](docs/images/spline-demo.gif)
 

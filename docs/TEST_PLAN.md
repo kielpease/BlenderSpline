@@ -341,6 +341,12 @@ Public distribution also follows [Publishing Spline updates](RELEASING.md). Reco
 
 Repeat the checks against the final release ZIP. Install in a clean Blender profile, then verify drawing from the Add menu and switching the sidebar between curves and meshes. Check edit entry and exit, transform and topology Undo/Redo, and live profile dimensions. Save and reopen the .blend. Exercise scene and active-object changes, deletion, undo through creation, and disable/re-enable. Confirm Blender restores its native tools and the extension removes its handlers, keymaps, menus, and overlays.
 
+### 1.1.3 drawing-plane choices
+
+The version-only `spline-1.1.3.zip` passed ZIP validation and the package smoke suite on Blender 5.2.5 LTS for Windows. Isolated viewport checks with the Default and Industry Compatible keymaps used the default View Plane in perspective and drew on XY, XZ, and YZ through an offset 3D cursor. The View Plane remained fixed during an orbit between points. A 196-pixel sidebar showed the full Drawing Plane label, changed to **Auto · Orbit to choose** in Front view, and brought back the dropdown after orbiting away. Front automatically drew on XZ. The background suite checked all six standard orientations and reset the setting to View Plane on file load.
+
+The owner accepted 1.1.3 for stable distribution on 2026-12-07.
+
 ## Meaningful automated checks
 
 - Plane/ray intersections including parallel rays.

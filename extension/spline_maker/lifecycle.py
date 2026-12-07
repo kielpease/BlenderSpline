@@ -95,10 +95,13 @@ def before_data_change(_):
 
 @persistent
 def after_load(_):
+    from .drawing_probe import reset_plane_setting_display
     from .ui import reset_sidebar_following
 
+    reset_plane_setting_display()
     reset_sidebar_following()
     for manager in bpy.data.window_managers:
+        manager.property_unset("spline_maker_drawing_plane")
         manager.property_unset("spline_maker_selection_level")
         manager.property_unset("spline_maker_vertex_rotation")
         manager.property_unset("spline_maker_bright_curves")

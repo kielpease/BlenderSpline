@@ -5,7 +5,7 @@
 
 import bpy
 
-from .drawing_probe import SPLINE_MAKER_OT_draw_spline
+from .drawing_probe import SPLINE_MAKER_OT_draw_spline, draw_plane_setting
 
 
 SIDEBAR_CATEGORY = "Spline"
@@ -129,6 +129,7 @@ class VIEW3D_PT_spline_maker(bpy.types.Panel):
         row = layout.row()
         row.operator_context = "INVOKE_REGION_WIN"
         row.operator(SPLINE_MAKER_OT_draw_spline.bl_idname)
+        draw_plane_setting(layout, context)
         row = layout.row()
         row.operator_context = "EXEC_REGION_WIN"
         label = "6  Edit Active" if len(context.selected_objects) > 1 else "6  Edit Spline"

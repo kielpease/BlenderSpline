@@ -36,7 +36,7 @@ For each change: summarize behavior, files changed, tests, limitations, and a sh
 
 ## Session handoff: 2026-11-21
 
-- The local stable installer contains **0.18.1** and includes the owner-accepted **0.17.0** editing and lifecycle features.
+- The local stable installer contains the owner-approved **1.1.3** build.
 - Repository: `https://github.com/kielpease/BlenderSpline`, branch `main`. Inspect local changes before pulling on another machine.
 - **SM-016 interaction integration** was pushed to `main` in commit `0413429` with the **0.16.0** ZIP available locally under `dist/`.
 - `drag_navigation.py` forwards viewport navigation events and detects projection changes during edit gestures. Move, Rotate, Scale, and direct handles rebase their input from the applied preview. Edit entry via **1** or **6** records a native Edit Mode checkpoint for the first transform Undo.

@@ -202,6 +202,7 @@ def assert_disabled(module, menu):
     assert not hasattr(bpy.types.WindowManager, "spline_maker_selection_level")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_curve_color")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_bright_curves")
+    assert not hasattr(bpy.types.WindowManager, "spline_maker_drawing_plane")
     assert module.display._handler is None
     assert not module.display._native_handles
     assert not bpy.app.timers.is_registered(module.display.sync_native_handles)
@@ -860,6 +861,7 @@ def assert_drawing_probe(probe, editing):
     assert probe.button_at((180, 55)) == "Cancel"
     assert probe.button_at((165, 55)) is None
     assert_view_projection(probe)
+    assert_drawing_plane_choice(probe)
     assert_mixed_spline(probe)
     assert_shift_constraint(probe)
     assert_first_point_grid_snap(probe)
@@ -873,6 +875,8 @@ def assert_drawing_probe(probe, editing):
     assert sum(getattr(tool, "idname", "") == probe.SplineMakerDrawTool.bl_idname
                for tool in add_group) == 1
     assert probe.SplineMakerDrawTool._bl_tool.cursor == "CROSSHAIR"
+    assert probe.SplineMakerDrawTool._bl_tool.draw_settings is not None
+    assert bpy.context.window_manager.spline_maker_drawing_plane == "VIEW"
     keymaps = bpy.context.window_manager.keyconfigs.addon.keymaps
     bindings = keymaps[probe.SplineMakerDrawTool._bl_tool.keymap[0]].keymap_items
     assert [(binding.type, binding.shift, binding.properties.place_on_invoke)
@@ -1164,7 +1168,7 @@ def assert_closing_spline(probe):
 
 def assert_first_point_grid_snap(probe):
     overlay = SimpleNamespace(grid_scale_unit=1.0, grid_subdivisions=10)
-    view = SimpleNamespace(is_orthographic_side_view=True, view_rotation=Quaternion(),
+    view = SimpleNamespace(is_orthographic_side_view=True, is_perspective=False, view_rotation=Quaternion(),
                            window_matrix=Matrix.Diagonal((0.16, 0.16, -0.1, 1)))
     units = SimpleNamespace(system="NONE")
     context = SimpleNamespace(
@@ -1199,6 +1203,34 @@ def assert_first_point_grid_snap(probe):
     view.is_orthographic_side_view = False
     units.system = "NONE"
     assert probe.viewport_grid_spacing(context, plane) == 2.5
+
+
+def assert_drawing_plane_choice(probe):
+    cursor = Vector((2, -3, 4))
+    angled = Quaternion((1, 1, 0), radians(35))
+    right, up, normal = (Vector(axis) for axis in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    world_planes = {"XY": (right, up), "XZ": (right, normal), "YZ": (up, normal)}
+    for perspective, axis_view in ((True, False), (False, False), (True, True)):
+        view = SimpleNamespace(is_perspective=perspective, is_orthographic_side_view=axis_view,
+                               view_rotation=angled)
+        assert probe.offers_plane_choice(view)
+        for choice, (axis_x, axis_y) in world_planes.items():
+            plane = probe.DrawingPlane.from_view(cursor, view, choice)
+            assert (plane.to_world(Vector((2, -1, 0))) - (cursor + 2 * axis_x - axis_y)).length < 1e-5
+        plane = probe.DrawingPlane.from_view(cursor, view, "VIEW")
+        assert (plane.normal - angled @ normal).length < 1e-5
+
+    front = Quaternion(right, radians(90))
+    side = Quaternion(normal, radians(90)) @ front
+    for rotation in (Quaternion(), front, side):
+        for opposite in (Quaternion(), Quaternion(up, radians(180))):
+            view = SimpleNamespace(is_perspective=False, is_orthographic_side_view=True,
+                                   view_rotation=rotation @ opposite)
+            assert not probe.offers_plane_choice(view)
+            plane = probe.DrawingPlane.from_view(cursor, view, "VIEW")
+            assert (plane.normal - view.view_rotation @ normal).length < 1e-5
+            plane = probe.DrawingPlane.from_view(cursor, view, "XY")
+            assert (plane.rotation @ up - view.view_rotation @ up).length < 1e-5
 
 
 def assert_view_projection(probe):

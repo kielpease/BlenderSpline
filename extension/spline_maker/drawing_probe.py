@@ -15,12 +15,13 @@ from mathutils import Vector
 from . import lifecycle
 from .drawing_plane import (
     DRAWING_PLANE_KEY, DRAWING_PLANE_XY, DrawingPlane, DrawingSession, PointPlacement, SplinePoint,
-    project_view_point, segment_preview, viewport_grid_spacing,
+    offers_plane_choice, project_view_point, segment_preview, viewport_grid_spacing,
 )
 
 
 _active = None
 _exit_binding = None
+_plane_choice_by_space = {}
 _BUTTONS = (("Finish", 84, 160), ("Cancel", 168, 244))
 _COMMITTED_COLOR = (0.25, 0.8, 1.0, 1.0)
 _PREVIEW_COLOR = (0.45, 1.0, 0.78, 1.0)
@@ -103,8 +104,9 @@ class SPLINE_MAKER_OT_draw_spline(bpy.types.Operator):
         if context.region is None or context.region.type != "WINDOW" or context.region_data is None:
             return {"CANCELLED"}
 
-        self.session = DrawingSession(DrawingPlane(
-            context.scene.cursor.location, context.region_data.view_rotation,
+        self.session = DrawingSession(DrawingPlane.from_view(
+            context.scene.cursor.location, context.region_data,
+            context.window_manager.spline_maker_drawing_plane,
         ))
         self.viewport = lifecycle.GestureViewport(context)
         self.pointer = None
@@ -397,6 +399,71 @@ class SplineMakerDrawTool(bpy.types.WorkSpaceTool):
         ("spline_maker.draw_spline", {"type": "LEFTMOUSE", "value": "PRESS", "shift": True},
          {"properties": [("place_on_invoke", True)]}),
     )
+
+    @staticmethod
+    def draw_settings(context, layout, _tool):
+        draw_plane_setting(layout, context)
+
+
+def draw_plane_setting(layout, context):
+    view = context.region_data or getattr(context.space_data, "region_3d", None)
+    if view is None:
+        return
+    sidebar = context.region is not None and context.region.type == "UI"
+    if sidebar:
+        layout = layout.column(align=True)
+        layout.label(text="Drawing Plane")
+    if not offers_plane_choice(view):
+        layout.label(text="Auto · Orbit to choose")
+        return
+    row = layout.row()
+    row.enabled = _active is None
+    row.prop(context.window_manager, "spline_maker_drawing_plane",
+             text="" if sidebar else "Drawing Plane")
+
+
+def refresh_plane_setting(context):
+    if context.mode != "OBJECT" or context.area is None or context.area.type != "VIEW_3D":
+        return
+    space = context.space_data
+    view = space.region_3d
+    if view is None:
+        return
+    key = space.as_pointer()
+    available = offers_plane_choice(view)
+    if _plane_choice_by_space.get(key) == available:
+        return
+    _plane_choice_by_space[key] = available
+    # Orbit and axis-view shortcuts may redraw only the viewport region.
+    for region in context.area.regions:
+        if region.type in {"UI", "TOOL_HEADER"}:
+            region.tag_redraw()
+
+
+def reset_plane_setting_display():
+    _plane_choice_by_space.clear()
+
+
+def register_settings():
+    bpy.types.WindowManager.spline_maker_drawing_plane = bpy.props.EnumProperty(
+        name="Drawing Plane",
+        description="Plane for new splines in perspective and angled orthographic views",
+        items=[
+            ("XY", "XY", "Draw along world X and Y at the 3D cursor's Z"),
+            ("XZ", "XZ", "Draw along world X and Z at the 3D cursor's Y"),
+            ("YZ", "YZ", "Draw along world Y and Z at the 3D cursor's X"),
+            ("VIEW", "View Plane", "Draw parallel to the starting view through the 3D cursor"),
+        ],
+        default="VIEW",
+        options={"SKIP_SAVE"},
+    )
+
+
+def unregister_settings():
+    reset_plane_setting_display()
+    for manager in bpy.data.window_managers:
+        manager.property_unset("spline_maker_drawing_plane")
+    del bpy.types.WindowManager.spline_maker_drawing_plane
 
 
 def register_exit_shortcut():
