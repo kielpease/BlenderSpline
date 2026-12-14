@@ -1,12 +1,12 @@
 # Spline user guide
 
-This guide covers Spline **1.1.0**, accepted by the owner on 2026-11-27. This update was checked on Blender **5.2.5 LTS for Windows**; the 1.0.0 baseline was tested on 5.2.4 LTS. The ZIP installs as **Spline** and uses the extension ID `spline_maker` for upgrades from earlier builds.
+This guide covers Spline **1.2.4**, verified on Blender **5.2.5 LTS for Windows**. The ZIP installs as **Spline** and uses the extension ID `spline_maker` for upgrades from earlier builds.
 
 Version **1.1.0** adds Circle Sides/Roll and shaded sidebar boxes. See the [test results](TEST_PLAN.md#110-circle-controls-sidebar-contrast-and-usage-information--2026-11-27) for the exact validation scope and remaining cases.
 
 ## Install or update
 
-Install the release from [Blender Extensions](https://extensions.blender.org/add-ons/spline-maker/) or [GitHub releases](https://github.com/kielpease/BlenderSpline/releases), or build `dist/spline-1.1.0.zip` from this repository. [Build instructions](BUILD.md#build-and-validate)
+Install an available release from [Blender Extensions](https://extensions.blender.org/add-ons/spline-maker/) or [GitHub releases](https://github.com/kielpease/BlenderSpline/releases). To install 1.2.4 from this checkout, use the local stable installer or build `dist/spline-1.2.4.zip`. [Build instructions](BUILD.md#build-and-validate)
 
 In Blender, open **Edit → Preferences → Get Extensions**. From the top-right menu, choose **Install from Disk** and select the ZIP. Enable **Spline** under **Add-ons** if needed. If Blender reports an already-registered class during an upgrade, restart and check the installed version under **Add-ons** before enabling it again.
 
@@ -30,6 +30,22 @@ In perspective and angled orthographic views, set **Drawing Plane** to **View Pl
 ![A drawing preview with an arched top, straight sides, and the first anchor ready to close the outline](images/draw-spline.png)
 
 You can orbit, pan, or zoom during drawing. Click placement works best when you can see the drawing plane. In an edge-on view, rotate the viewport back toward that plane before placing another point.
+
+## Show segment distances
+
+Enable **Spline → Curve display → Distances**. Choose **All** to label every segment or **On Hover** to show a single measurement when the pointer is near a segment. In Object Mode, measurements cover selected Bézier curves. In Curve Edit Mode, they cover the visible segments of the curve you are editing. **Show Overlays** must be on.
+
+Straight spans show the distance between their anchors. Curved spans show an approximate length (marked **≈**) halfway along the curve. Labels use the selected **Spline color**, face the viewport, and follow the Scene Units settings, including unit scale. The measurements refer to the source path.
+
+In Curve Edit Mode, changing **Direction wings (normals)** in one Spline sidebar applies the setting to the other 3D Viewports in the file, including other workspaces. Save the .blend to retain the setting. **Distances**, **All / On Hover**, **Bright spline overlay**, and **Spline color** already share their session settings across viewports.
+
+## Make a face from a closed outline
+
+Select a Bézier curve in Object Mode and click **Spline → Add Face**. All paths in the active object must be closed and share a plane, including their Bézier handles. If needed, use **Make Planar** beside **Add Face** to flatten the entire active curve. Use the original **Drawing Plane** when available, or choose **View Plane**. In Edit Mode, **Make Planar** flattens the selected vertices and handles.
+
+A figure-eight makes two faces sharing a mesh vertex at the crossing. Nested outlines can cut holes. Curved outlines are sampled into mesh edges. The new mesh is selected and ready for **Extrude Region** in Mesh Edit Mode. The original curve stays in the Outliner, hidden in the viewport and render. Use Undo to reverse the operation in one step.
+
+The generated mesh uses the filled surface's center of mass as its origin. Larger faces contribute more to the center, and holes contribute no area. The mesh stays in place when its origin is set.
 
 ## Select and edit
 

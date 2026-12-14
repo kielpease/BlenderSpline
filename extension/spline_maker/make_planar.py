@@ -9,6 +9,7 @@ import bpy
 from mathutils import Vector
 
 from . import edit_drag, topology_edit
+from .curve_connections import selected_active_curve
 from .drawing_plane import DRAWING_PLANE_KEY, DRAWING_PLANE_XY
 
 
@@ -25,13 +26,21 @@ def has_drawing_plane(data):
     return data.get(DRAWING_PLANE_KEY) == DRAWING_PLANE_XY
 
 
+def curve_object(context):
+    return context.edit_object if context.mode == "EDIT_CURVE" else selected_active_curve(context)
+
+
+def all_anchors(obj):
+    return [point for spline in obj.data.splines for point in spline.bezier_points]
+
+
 def plane_items(_operator, context):
-    obj = context.edit_object if context is not None else None
+    obj = curve_object(context) if context is not None else None
     return _PLANES if obj is not None and has_drawing_plane(obj.data) else _VIEW_ONLY
 
 
 def view_normal(context):
-    view = context.region_data or context.space_data.region_3d
+    view = context.region_data or getattr(context.space_data, "region_3d", None)
     return view.view_rotation @ Vector((0, 0, 1)) if view is not None else None
 
 
@@ -51,18 +60,20 @@ def restore_automatic_types(point, state, types):
 class SPLINE_MAKER_OT_make_planar(bpy.types.Operator):
     bl_idname = "spline_maker.make_planar"
     bl_label = "Make Planar"
-    bl_description = "Flatten the selected vertices and their handles onto one plane"
+    bl_description = "Flatten the active curve in Object Mode or selected vertices in Edit Mode onto one plane"
     bl_options = {"UNDO", "INTERNAL"}
 
     plane: bpy.props.EnumProperty(name="Plane", items=plane_items, options={"SKIP_SAVE"})
 
     @classmethod
     def poll(cls, context):
+        if context.mode == "OBJECT":
+            return selected_active_curve(context) is not None
         return topology_edit.context_ready(context) and bool(edit_drag.selected_anchors(context))
 
     def invoke(self, context, event):
         self._view_normal = view_normal(context)
-        if not self.properties.is_property_set("plane") and has_drawing_plane(context.edit_object.data):
+        if not self.properties.is_property_set("plane") and has_drawing_plane(curve_object(context).data):
             self.plane = "DRAWING"
         return context.window_manager.invoke_props_dialog(self, width=280, confirm_text="Make Planar")
 
@@ -70,14 +81,17 @@ class SPLINE_MAKER_OT_make_planar(bpy.types.Operator):
         self.layout.prop(self, "plane", expand=True)
 
     def execute(self, context):
-        obj = context.edit_object
+        obj = curve_object(context)
+        object_mode = context.mode == "OBJECT"
+        points = all_anchors(obj) if object_mode else edit_drag.selected_anchors(context)
+        if not points:
+            return {"CANCELLED"}
         world = obj.matrix_world.to_3x3()
         try:
             inverse = world.inverted()
         except ValueError:
             self.report({"WARNING"}, "Make Planar requires a curve with nonzero scale")
             return {"CANCELLED"}
-        points = edit_drag.selected_anchors(context)
         if self.plane == "DRAWING" and has_drawing_plane(obj.data):
             origin = Vector()
             normal = (inverse.transposed() @ Vector((0, 0, 1))).normalized()
@@ -111,17 +125,23 @@ class SPLINE_MAKER_OT_make_planar(bpy.types.Operator):
                 manual_types = ("ALIGNED", "ALIGNED")
             else:
                 manual_types = tuple("FREE" if kind in _AUTOMATIC else kind for kind in (left_type, right_type))
-            plans.append((point, (*projected, *manual_types), (left_type, right_type)))
+            plans.append(((*projected, *manual_types), (left_type, right_type)))
 
         if not changed:
             self.report({"INFO"}, "The selection is already on this plane")
             return {"CANCELLED"}
-        for point, state, _ in plans:
+        # Object Mode targets one object even when its data is shared with
+        # linked duplicates. Defer copying until the projection is validated.
+        if object_mode and obj.data.users - int(obj.data.use_fake_user) > 1:
+            obj.data = obj.data.copy()
+            points = all_anchors(obj)
+        for point, (state, _) in zip(points, plans):
             edit_drag.restore(point, state)
-        for point, state, types in plans:
+        for point, (state, types) in zip(points, plans):
             restore_automatic_types(point, state, types)
         obj.data.update_tag()
-        context.area.tag_redraw()
+        if context.area is not None:
+            context.area.tag_redraw()
         return {"FINISHED"}
 
 

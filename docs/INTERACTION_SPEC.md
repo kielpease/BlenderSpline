@@ -220,6 +220,8 @@ In Edit Mode, select vertices, segments, or paths, or use **4 All**. Click **Mak
 
 **Drawing Plane** defaults to the recorded plane for curves drawn with Splines starting in 0.22.0. It is stored in the curve's local coordinates and follows the object's transform. After Attach, the active destination supplies this plane. **View Plane** faces the viewport and passes through the average of the selected anchors. It is the available choice for curves without a saved drawing plane. Legacy 2D curves stay 2D. To flatten onto a plane that would move control points out of local XY, first set the curve's Dimensions to **3D**. Make Planar is one native Undo step and preserves the object and its transform.
 
+In 1.2.1, Object Mode also offers **Make Planar** beside **Add Face**. It includes every path and handle on the active selected Bézier object, even if some points were hidden in Edit Mode. When objects share the curve data, the active object receives its own copy as part of the undoable operation. The same plane choices apply, with **View Plane** passing through the average of all anchors.
+
 In Object Mode, select two or more editable Bézier curve objects and leave the destination active. **Attach Curves** joins the selection in a single Undo step. Use the viewport or the Outliner to select a large batch, then click the button in the Splines sidebar. Each path stays separate inside the destination. One unsupported source cancels the entire batch. Attach retains the active curve's data settings and uses Blender's native material-slot mapping.
 
 ## M6 Detach
@@ -273,3 +275,15 @@ Circle profiles expose Radius, Sides (integer 3–1024, default 32), and Roll (a
 Existing version 1/2 profile graphs remain recognized. The visible Update Profile action upgrades them in one Undo step, preserves their existing inputs, and initializes Circle to 32 sides and 0° roll. No automatic data migration runs on opening a file or enabling the extension.
 
 Object Mode and Edit Mode Spline panels wrap their controls in Blender-native shaded boxes. This adds separation using the active theme's box color; it does not modify global theme colors or claim a fixed shade under every theme.
+
+## Segment distances and planar faces — 1.2.0 test build
+
+**Distances** starts off in Curve display. When enabled, selected Bézier objects in Object Mode and visible segments in single-curve Edit Mode show camera-facing length labels in Spline color. The overlay projects the straight midpoint or approximate half-length point of the curved source path. Length includes the object transform and uses the scene unit system and scale. Blender’s Show Overlays toggle also controls visibility. The setting resets when opening a file.
+
+Starting in 1.2.2, **On Hover** shows only the label for the closest segment within the viewport picking radius. It uses the same midpoint as **All**, with a label by the pointer if the midpoint is offscreen or behind a viewport panel. The label disappears when the pointer leaves the segment or moves over a panel. **All** is the default distance display mode.
+
+Starting in 1.2.4, the Spline sidebar's **Direction wings** control writes the same native curve normals setting to all stored 3D Viewports, including inactive workspaces. Blender saves those viewport flags with the file. The main **Show Overlays** toggle and viewport orientation remain local to each view.
+
+**Add Face** uses all closed Bézier paths of the active object in Object Mode. Anchors and handles must lie on a common plane. The operator samples curved spans, splits intersections at shared mesh vertices, and fills regions inside an odd number of outlines. A closed figure-eight produces two faces when its two lobes meet at a single crossing. Nested outlines alternate between filled regions and holes. The mesh uses the source's world-space placement. The original editable curve remains in the Outliner, hidden in the current view layer and from renders. Undo restores it and removes the mesh in one step.
+
+As of 1.2.3, the generated mesh origin is the area centroid of all filled faces. The operator offsets the mesh coordinates by the same amount it moves the origin, preserving world-space vertex positions.

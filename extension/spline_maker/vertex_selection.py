@@ -405,6 +405,8 @@ def draw_selection():
 
 def draw_hover(window_pixel):
     context = bpy.context
+    from .display import draw_hover_distance
+    draw_hover_distance(context, window_pixel)
     if not selection_active(context) or _gesture is not None:
         return
     pointer = pointer_in_viewport(context, window_pixel)

@@ -78,8 +78,9 @@ def run(module):
         layout = Layout()
         module.feasibility.VIEW3D_PT_spline_maker_probe.draw(SimpleNamespace(layout=layout), context)
         assert "2 objects in Edit Mode" in layout.labels
-        [(operator, button)] = layout.operators
-        assert operator == "spline_maker.finish_edit" and button.ui_kwargs["text"] == "Object Mode (4 / Enter)"
+        operators = dict(layout.operators)
+        assert set(operators) == {"spline_maker.finish_edit", "spline_maker.set_direction_wings"}
+        assert operators["spline_maker.finish_edit"].ui_kwargs["text"] == "Object Mode (4 / Enter)"
         before = (geometry(first), geometry(second))
         assert bpy.ops.spline_maker.object_mode_shortcut(layout.operator_context) == {"FINISHED"}
         assert (geometry(first), geometry(second)) == before
@@ -113,6 +114,14 @@ def run(module):
     with viewport():
         activate(other)
         assert bpy.ops.spline_maker.enter_edit() == {"FINISHED"}
+        viewports = [space for screen in bpy.data.screens for area in screen.areas for space in area.spaces
+                     if space.type == "VIEW_3D"]
+        assert len(viewports) > 1
+        viewports[0].overlay.show_curve_normals = True
+        assert bpy.ops.spline_maker.set_direction_wings(visible=False) == {"FINISHED"}
+        assert not any(space.overlay.show_curve_normals for space in viewports)
+        assert bpy.ops.spline_maker.set_direction_wings(visible=True) == {"FINISHED"}
+        assert all(space.overlay.show_curve_normals for space in viewports)
         assert bpy.ops.spline_maker.switch_tangent_tool(target="MOVE") == {"FINISHED"}
         assert bpy.ops.object.mode_set(mode="OBJECT") == {"FINISHED"}
         assert bpy.ops.wm.tool_set_by_id(name=module.drawing_probe.SplineMakerDrawTool.bl_idname) == {"FINISHED"}
@@ -120,6 +129,8 @@ def run(module):
         context.window_manager.spline_maker_selection_level = "REGION"
         context.window_manager.spline_maker_vertex_rotation = "TANGENTS"
         context.window_manager.spline_maker_bright_curves = False
+        context.window_manager.spline_maker_distances = True
+        context.window_manager.spline_maker_distance_mode = "HOVER"
         context.window_manager.spline_maker_curve_color = (0.1, 0.2, 0.3)
         assert module.region_selection.regions(first.data)
         assert module.region_selection._cache_key is not None
@@ -147,6 +158,10 @@ def run(module):
     assert manager.spline_maker_selection_level == "VERTEX"
     assert manager.spline_maker_vertex_rotation == "GROUP"
     assert manager.spline_maker_bright_curves
+    assert not manager.spline_maker_distances
+    assert manager.spline_maker_distance_mode == "ALL"
+    assert all(space.overlay.show_curve_normals for screen in bpy.data.screens for area in screen.areas
+               for space in area.spaces if space.type == "VIEW_3D")
     assert all(abs(actual - expected) < 1e-6 for actual, expected in
                zip(manager.spline_maker_curve_color, (0.65, 0.8, 0.95)))
     for name, (scene_name, state, location, scale) in saved.items():

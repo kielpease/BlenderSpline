@@ -58,6 +58,10 @@ def main(archive):
     check_make_planar(module)
     from profile_checks import run as check_profile
     check_profile(module)
+    from distance_face_checks import run as check_distances_and_faces
+    check_distances_and_faces(module)
+    from stress_faces_and_distances import run as stress_faces_and_distances
+    stress_faces_and_distances(module)
     assert_finish_edit(module)
     assert_enter_edit(module)
     assert_object_display(module)
@@ -202,6 +206,8 @@ def assert_disabled(module, menu):
     assert not hasattr(bpy.types.WindowManager, "spline_maker_selection_level")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_curve_color")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_bright_curves")
+    assert not hasattr(bpy.types.WindowManager, "spline_maker_distances")
+    assert not hasattr(bpy.types.WindowManager, "spline_maker_distance_mode")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_drawing_plane")
     assert module.display._handler is None
     assert not module.display._native_handles

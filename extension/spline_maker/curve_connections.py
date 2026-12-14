@@ -13,6 +13,13 @@ def editable_curve(obj):
             and bool(obj.data.splines) and all(s.type == "BEZIER" for s in obj.data.splines))
 
 
+def selected_active_curve(context):
+    obj = context.active_object
+    if context.mode == "OBJECT" and editable_curve(obj) and obj.select_get():
+        return obj
+    return None
+
+
 def attached_geometry(source, matrix):
     return [
         [(matrix @ anchor, matrix @ left, matrix @ right, lt, rt)

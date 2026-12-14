@@ -135,6 +135,12 @@ class VIEW3D_PT_spline_maker(bpy.types.Panel):
         label = "6  Edit Active" if len(context.selected_objects) > 1 else "6  Edit Spline"
         row.operator("spline_maker.enter_edit", text=label)
         row.operator("spline_maker.attach_curves")
+        from .curve_connections import selected_active_curve
+        if selected_active_curve(context) is not None:
+            row = layout.row(align=True)
+            row.operator_context = "INVOKE_REGION_WIN"
+            row.operator("spline_maker.make_planar")
+            row.operator("spline_maker.add_face", icon="FACESEL")
         from .profile import draw_profile_settings
         draw_profile_settings(layout, context)
         from .display import draw_settings

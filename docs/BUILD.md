@@ -22,7 +22,7 @@ Blender writes the ZIP to `dist/spline-1.1.0.zip`. The extension uses `spline_ma
 
 ## Stable local installer
 
-The local stable installer contains the owner-approved **1.1.3** build.
+The local stable installer contains **1.2.4**, promoted after the package, viewport, and stress checks passed.
 
 For a **1.1.0** installation check, select a curve in Object Mode, enable **Make Profile**, and choose **Circle**. Try Sides 3/4/100/128 and Roll 0°/30°/90°, Undo/Redo, and save/reopen. Older profiles expose **Update Profile** before the new controls. Inspect the shaded panels in Object/Edit Mode. See [recorded checks and limits](TEST_PLAN.md#110-circle-controls-sidebar-contrast-and-usage-information--2026-11-27).
 
@@ -31,7 +31,7 @@ Keep all versioned test builds in `dist/`. Use `stable/spline_maker-stable.zip` 
 After the owner accepts a candidate, set `$candidate` to its exact ZIP in `dist/` and validate it before replacing the stable copy. The original versioned ZIP stays in `dist/`.
 
 ```powershell
-$candidate = 'dist/spline-1.1.3.zip'
+$candidate = 'dist/spline-1.2.4.zip'
 & $blender --command extension validate $candidate
 if ($LASTEXITCODE -ne 0) { throw 'Candidate validation failed' }
 New-Item -ItemType Directory -Force stable | Out-Null

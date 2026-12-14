@@ -7,7 +7,7 @@ import bpy
 
 from . import drawing_probe, ui, feasibility, vertex_selection, vertex_types, tangent_drag, transform_gizmos, edit_drag
 from . import segment_selection, region_selection, display, lifecycle, insert_vertex, topology_edit, curve_connections
-from . import make_planar, profile
+from . import make_planar, profile, face_fill
 
 
 CLASSES = (
@@ -17,6 +17,8 @@ CLASSES = (
     + topology_edit.CLASSES
     + curve_connections.CLASSES
     + make_planar.CLASSES
+    + face_fill.CLASSES
+    + display.CLASSES
     + profile.CLASSES
     + (drawing_probe.SPLINE_MAKER_OT_exit_draw_tool,)
 )

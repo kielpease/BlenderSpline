@@ -347,6 +347,12 @@ The version-only `spline-1.1.3.zip` passed ZIP validation and the package smoke 
 
 The owner accepted 1.1.3 for stable distribution on 2026-12-07.
 
+#### 1.1.3 distribution
+
+- [GitHub release v1.1.3](https://github.com/kielpease/BlenderSpline/releases/tag/v1.1.3) and the local stable installer use the owner-tested ZIP. The [publishing workflow](https://github.com/kielpease/BlenderSpline/actions/runs/47855032298) stopped at asset verification before the upload step.
+- The owner uploaded the tested ZIP manually. [Blender Extensions](https://extensions.blender.org/add-ons/spline-maker/#new) lists 1.1.3 as Approved and shows the revised tagline, drawing-plane instructions, and finalized release notes.
+- The public Blender Extensions download matches the stable ZIP at SHA256 137df316b25a4421de4beac80c15dc85a8213a4af947f6645570d131a122bc5b. The official Windows x64 Blender 5.2.5 repository feed returns the same version, tagline, and hash. The upgrade of an existing installation through Blender Preferences remains untested.
+
 ## Meaningful automated checks
 
 - Plane/ray intersections including parallel rays.
@@ -357,6 +363,39 @@ The owner accepted 1.1.3 for stable distribution on 2026-12-07.
 - Extension package validation and build when available.
 
 Automated/background checks do not establish correctness of mouse picking, cursor feedback, gizmos, or navigation. Each release must list manual tests actually run and remaining limitations.
+
+## 1.2.0 distances and planar faces test build — 2026-12-12
+
+- Blender **5.2.5 LTS for Windows** validated and installed `dist/spline-1.2.0.zip` in an isolated profile. The complete registration and smoke suite passed. The ZIP SHA256 is `fe210688fed309780fdd8739ad358532732e49624aa2ce4bfcec1cdcc234ac50`.
+- Background checks verified transformed straight lengths and midpoints, approximate curved length and halfway placement, unitless/metric/Imperial formatting, and hidden anchors. Face checks covered a simple polygon, a hole, disjoint and overlapping outlines, a curved two-anchor loop, open and nonplanar rejection, a tilted and scaled figure-eight, and single-step Undo/Redo.
+- Isolated 3D Viewport runs with Default and Industry Compatible keymaps checked visible labels on straight and curved segments, Edit Mode, and the Show Overlays toggle. Clicking **Add Face** in the Object Mode sidebar created the figure-eight mesh, and Blender extruded it successfully in Mesh Edit Mode. Owner testing and exact Blender 5.2.4 testing are pending.
+
+## 1.2.1 Object Mode Make Planar — 2026-12-13
+
+- Blender 5.2.5 LTS for Windows validated and installed `dist/spline-1.2.1.zip`. The full background suite passed, including both planes, multiple paths, edit-hidden points, shared curve data, and Undo/Redo.
+- In an isolated Industry Compatible viewport, clicking **Spline → Make Planar** from Object Mode opened the dialog. Confirming used the recorded drawing plane when available and the View Plane otherwise. **Add Face** became available for both test outlines after flattening.
+
+## 1.2.2 hover distances
+
+- Blender 5.2.5 LTS for Windows validated and installed `dist/spline-1.2.2.zip` and passed the background smoke suite, including the session reset and unregister checks.
+- In an isolated Industry Compatible viewport, **All** showed the straight and curved measurements. Clicking **On Hover** displayed one at a time as the pointer moved among segments in Object and Curve Edit Mode. The label cleared over empty space and the sidebar, respected **Show Overlays**, and appeared by the pointer when the hovered segment's midpoint was offscreen.
+
+## 1.2.3 Add Face mesh origin
+
+- Blender 5.2.5 LTS for Windows validated and installed `dist/spline-1.2.3.zip` and passed the full smoke suite. Centroid checks covered a square, a concave outline, an off-center hole, unequal disjoint faces, and a tilted figure-eight with Undo/Redo.
+- In an isolated Industry Compatible viewport, clicking **Add Face** on a translated, rotated, and scaled L-shaped curve set the mesh origin to its expected surface centroid and preserved all vertex positions in world space.
+
+## 1.2.4 shared direction wings
+
+- Blender 5.2.5 LTS for Windows validated and installed `dist/spline-1.2.4.zip`. The background suite verified that the setting reaches other workspaces and survives saving and reopening the .blend.
+- In an isolated Industry Compatible split view, turning wings off from the orthographic viewport and back on from the perspective viewport updated both Spline sidebars and the visible wings. Each viewport kept its orientation and projection.
+
+### 1.2.4 stable promotion
+
+- The owner requested promotion if the stress tests passed. Blender 5.2.5 LTS for Windows validated the exact ZIP and passed the full installed-extension smoke suite. The ZIP matched the package source and has SHA256 `4aeee2fbf8e0830827535252c8d330ec8aafaae8bdc1f1959a1b4d7f4bfe32ba`.
+- The stress run filled 256 distinct closed paths, measured 1,024 exact Imperial labels, split 48 figure-eights into 96 faces, and generated 16,384 mesh vertices from 64 curved paths. It rejected a single off-plane handle and a single open path in the dense fixture. Native Add Face, Undo, and Redo passed on the curved fixture.
+- Isolated viewport sidebar and mode-entry checks passed with the Default and Industry Compatible keymaps. The candidate checks above cover the new features in the viewport. Blender 5.2.4 and an in-app marketplace upgrade were not tested for this version.
+- The verified ZIP was promoted to `stable/spline_maker-stable.zip`.
 
 ## 1.1.2 sidebar selection - 2026-12-06
 

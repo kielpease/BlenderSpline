@@ -105,6 +105,8 @@ def after_load(_):
         manager.property_unset("spline_maker_selection_level")
         manager.property_unset("spline_maker_vertex_rotation")
         manager.property_unset("spline_maker_bright_curves")
+        manager.property_unset("spline_maker_distances")
+        manager.property_unset("spline_maker_distance_mode")
         manager.property_unset("spline_maker_curve_color")
     if not bpy.app.background:
         # Workspace tool setup publishes UI messages. Wait until Blender has

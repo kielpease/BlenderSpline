@@ -3,6 +3,7 @@
 import bpy
 from mathutils import Euler, Matrix, Quaternion, Vector
 
+from distance_face_checks import make_curve
 from insert_vertex_checks import create_curve
 from lifecycle_checks import activate, geometry, viewport
 
@@ -122,8 +123,62 @@ def check_selection_levels(module):
         view.view_rotation = original_rotation
 
 
+def check_object_mode(module):
+    outline = ((0, 0, 0), (3, 0, 1), (3, 3, 0), (0, 3, -1))
+    second = ((5, 0, 0), (7, 0, 0), (7, 2, 1), (5, 2, -1))
+    view = bpy.context.region_data
+    original_rotation = view.view_rotation.copy()
+    view.view_rotation = Euler((0.2, -0.3, 0.4)).to_quaternion()
+    try:
+        for target in ("VIEW", "DRAWING"):
+            obj = make_curve(f"Object Mode Make Planar {target}", outline, second)
+            obj.scale = (1.25, 0.75, 2)
+            obj.rotation_euler.y = 0.2
+            obj.location = (1, 2, 3)
+            if target == "DRAWING":
+                drawing = module.drawing_plane
+                obj.data[drawing.DRAWING_PLANE_KEY] = drawing.DRAWING_PLANE_XY
+            obj.data.splines[1].bezier_points[0].hide = True
+            linked = bpy.data.objects.new(f"Linked curve {target}", obj.data)
+            bpy.context.collection.objects.link(linked)
+            linked.select_set(True)
+            bpy.context.view_layer.update()
+
+            assert bpy.context.active_object == obj and obj.data == linked.data
+            assert bpy.ops.spline_maker.make_planar.poll() and not bpy.ops.spline_maker.add_face.poll()
+            choices = [item[0] for item in module.make_planar.plane_items(None, bpy.context)]
+            assert ("DRAWING" in choices) == (target == "DRAWING")
+            names = obj.name, linked.name
+            before, world = geometry(obj), obj.matrix_world.copy()
+            selected = {(si, pi) for si in range(2) for pi in range(4)}
+            if target == "DRAWING":
+                center = world.translation
+                normal = world.col[0].to_3d().cross(world.col[1].to_3d()).normalized()
+            else:
+                center = sum((world @ Vector(before[si][1][pi][0]) for si, pi in selected), Vector()) / len(selected)
+                normal = view.view_rotation @ Vector((0, 0, 1))
+            assert bpy.ops.ed.undo_push(message="Before Object Mode Make Planar") == {"FINISHED"}
+            assert bpy.ops.spline_maker.make_planar("EXEC_DEFAULT", True, plane=target) == {"FINISHED"}
+            after = geometry(obj)
+            assert_projection(before, after, world, center, normal, selected)
+            assert obj.matrix_world == world and obj.data != linked.data and geometry(linked) == before
+            assert obj.data.splines[1].bezier_points[0].hide
+            assert bpy.context.mode == "OBJECT" and bpy.ops.spline_maker.add_face.poll()
+
+            assert bpy.ops.ed.undo() == {"FINISHED"}
+            obj, linked = (bpy.data.objects[name] for name in names)
+            assert obj.data == linked.data and geometry(obj) == before
+            assert bpy.ops.ed.redo() == {"FINISHED"}
+            obj, linked = (bpy.data.objects[name] for name in names)
+            assert obj.data != linked.data and geometry(obj) == after and geometry(linked) == before
+    finally:
+        view.view_rotation = original_rotation
+
+
 def run(module):
     with viewport():
         check_drawing_plane(module)
         check_selection_levels(module)
+        check_object_mode(module)
     print("M6 Make Planar preserved projected anchors and handles at all four levels, with Undo/Redo")
+    print("Object Mode Make Planar flattened all paths and isolated linked data, with Undo/Redo")
