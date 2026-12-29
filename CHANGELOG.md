@@ -1,9 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added the **Add Mesh** discovery tag to the extension manifest for the next package release.
+
 ## 1.2.4 - 2026-12-13
 
 - **Direction wings** in the Spline sidebar now applies to every 3D Viewport in the file and is retained when saving the .blend.
 - The stable ZIP includes **Distances**, **Make Planar** in Object Mode, and **Add Face** from the 1.2 test builds below. [Release notes](docs/releases/1.2.4.md).
+- Updated the Blender Extensions overview and featured image. The overview shows three ways to launch Draw Spline, and the new header leads the gallery.
 
 ## 1.2.3 test build
 

@@ -396,6 +396,7 @@ Automated/background checks do not establish correctness of mouse picking, curso
 - The stress run filled 256 distinct closed paths, measured 1,024 exact Imperial labels, split 48 figure-eights into 96 faces, and generated 16,384 mesh vertices from 64 curved paths. It rejected a single off-plane handle and a single open path in the dense fixture. Native Add Face, Undo, and Redo passed on the curved fixture.
 - Isolated viewport sidebar and mode-entry checks passed with the Default and Industry Compatible keymaps. The candidate checks above cover the new features in the viewport. Blender 5.2.4 and an in-app marketplace upgrade were not tested for this version.
 - The verified ZIP was promoted to `stable/spline_maker-stable.zip`.
+- Blender Extensions lists 1.2.4 with its release notes and the verified ZIP checksum. The refreshed overview and new lead gallery image were verified on the public listing on 2026-12-28.
 
 ## 1.1.2 sidebar selection - 2026-12-06
 
