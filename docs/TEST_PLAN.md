@@ -404,6 +404,8 @@ Automated/background checks do not establish correctness of mouse picking, curso
 - An isolated Blender GPU check used the production overlay shader to draw red 1 px and green 7 px strokes and confirmed the wider raster coverage. The owner accepted the tested build and requested stable promotion and release.
 - The exact ZIP passed the isolated viewport lifecycle suite with Default and Industry Compatible keymaps in Blender 5.2.5 LTS. Drawing, edit entry and exit, undo and redo, and handler cleanup passed.
 - For the viewport check, draw two separate splines, edit one, and set a different **Spline Color** and **Spline Weight**. Confirm the second stays at its own color and 1 px. Toggle **Use Spline Color** off and on, and reopen the .blend to confirm each object's choices.
+- On 2026-12-31, the tested installer was promoted to `stable/spline_maker-stable.zip` and published through GitHub and the Blender Extensions manual upload. Blender Extensions shows Approved, the release notes, and the **Add Mesh** tag. Both public packages match the stable ZIP SHA-256 `20c2766abdc3a9f2903f0755b9180f6872b8536174fc4c23ddae96b50b4659df`. The GitHub workflow passed package verification and stopped at upload because the repository secret is absent.
+- Blender 5.2.5 LTS refreshed the official repository and upgraded an enabled 1.2.4 installation to 1.2.5 in an isolated profile. The upgraded add-on stayed enabled, declared **Add Mesh**, and registered the 1 px default.
 
 ## 1.1.2 sidebar selection - 2026-12-06
 
