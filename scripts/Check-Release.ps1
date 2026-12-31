@@ -31,6 +31,15 @@ function Get-StreamHash($Stream) {
     try { return [BitConverter]::ToString($sha.ComputeHash($Stream)) }
     finally { $sha.Dispose(); $Stream.Dispose() }
 }
+function Read-NormalizedTextBytes($Stream) {
+    # Latin-1 maps every byte to one code point and keeps a UTF-8 BOM intact.
+    # Only normalize CRLF so a Windows checkout can verify the tested archive.
+    $buffer = [IO.MemoryStream]::new()
+    try {
+        $Stream.CopyTo($buffer)
+        return [Text.Encoding]::GetEncoding(28591).GetString($buffer.ToArray()).Replace("`r`n", "`n")
+    } finally { $buffer.Dispose(); $Stream.Dispose() }
+}
 
 $zip = [System.IO.Compression.ZipFile]::OpenRead($archivePath)
 try {
@@ -59,9 +68,17 @@ try {
     foreach ($path in $paths) {
         if ($path -match '(^[/\\]|(^|[/\\])\.\.([/\\]|$)|:)') { throw "Invalid build path: $path" }
         if (-not $entries.ContainsKey($path)) { throw "ZIP is missing $path." }
-        $expected = Get-StreamHash ([System.IO.File]::OpenRead((Join-Path $sourceRoot $path)))
+        $sourcePath = Join-Path $sourceRoot $path
+        $expected = Get-StreamHash ([System.IO.File]::OpenRead($sourcePath))
         $actual = Get-StreamHash ($entries[$path].Open())
-        if ($expected -cne $actual) { throw "ZIP differs from tagged source: $path" }
+        if ($expected -cne $actual) {
+            if ($path -cne 'LICENSE' -and !$path.EndsWith('.py', [StringComparison]::Ordinal)) {
+                throw "ZIP differs from tagged source: $path"
+            }
+            $sourceText = Read-NormalizedTextBytes ([IO.File]::OpenRead($sourcePath))
+            $packedText = Read-NormalizedTextBytes ($entries[$path].Open())
+            if ($sourceText -cne $packedText) { throw "ZIP differs from tagged source: $path" }
+        }
     }
     if ($entries.Count -ne $paths.Count + 1) { throw 'ZIP contains files outside manifest build.paths.' }
     $rootLicense = Get-FileHash -LiteralPath (Join-Path $repoRoot 'LICENSE') -Algorithm SHA256

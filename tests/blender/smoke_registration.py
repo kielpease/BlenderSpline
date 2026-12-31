@@ -205,6 +205,9 @@ def assert_disabled(module, menu):
     assert not module.feasibility._curve_shortcuts
     assert not hasattr(bpy.types.WindowManager, "spline_maker_selection_level")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_curve_color")
+    assert not hasattr(bpy.types.Object, "spline_maker_use_curve_color")
+    assert not hasattr(bpy.types.Object, "spline_maker_curve_color")
+    assert not hasattr(bpy.types.Object, "spline_maker_curve_weight")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_bright_curves")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_distances")
     assert not hasattr(bpy.types.WindowManager, "spline_maker_distance_mode")

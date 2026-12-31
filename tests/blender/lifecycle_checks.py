@@ -63,6 +63,17 @@ def run(module):
     other = add_curve(other_scene, "Saved second scene curve")
     second.location = (4, 1, 1)
     other.scale = (1.5, 0.7, 2)
+    assert first.spline_maker_use_curve_color and first.spline_maker_curve_weight == 1
+    first.spline_maker_curve_color = (0.125, 0.25, 0.5)
+    first.spline_maker_curve_weight = 5
+    first.spline_maker_use_curve_color = False
+    assert module.display.distance_color(first) == module.display.DEFAULT_CURVE_COLOR
+    assert module.display.curve_line_color(context, first) == tuple(context.preferences.themes[0].view_3d.wire)
+    linked = bpy.data.objects.new("Linked curve data", first.data)
+    assert linked.spline_maker_use_curve_color and linked.spline_maker_curve_weight == 1
+    bpy.data.objects.remove(linked)
+    other.spline_maker_curve_color = (0.75, 0.5, 0.25)
+    other.spline_maker_curve_weight = 3
 
     with viewport():
         activate(first)
@@ -131,7 +142,6 @@ def run(module):
         context.window_manager.spline_maker_bright_curves = False
         context.window_manager.spline_maker_distances = True
         context.window_manager.spline_maker_distance_mode = "HOVER"
-        context.window_manager.spline_maker_curve_color = (0.1, 0.2, 0.3)
         assert module.region_selection.regions(first.data)
         assert module.region_selection._cache_key is not None
     saved = {obj.name: (obj.users_scene[0].name, geometry(obj), tuple(obj.location), tuple(obj.scale))
@@ -162,8 +172,18 @@ def run(module):
     assert manager.spline_maker_distance_mode == "ALL"
     assert all(space.overlay.show_curve_normals for screen in bpy.data.screens for area in screen.areas
                for space in area.spaces if space.type == "VIEW_3D")
+    first = bpy.data.objects["Saved closed curve"]
+    second = bpy.data.objects["Saved open curve"]
+    other = bpy.data.objects["Saved second scene curve"]
+    assert not first.spline_maker_use_curve_color and first.spline_maker_curve_weight == 5
+    assert tuple(first.spline_maker_curve_color) == (0.125, 0.25, 0.5)
+    first.spline_maker_use_curve_color = True
+    assert module.display.distance_color(first) == (0.125, 0.25, 0.5)
+    assert second.spline_maker_use_curve_color and second.spline_maker_curve_weight == 1
     assert all(abs(actual - expected) < 1e-6 for actual, expected in
-               zip(manager.spline_maker_curve_color, (0.65, 0.8, 0.95)))
+               zip(second.spline_maker_curve_color, module.display.DEFAULT_CURVE_COLOR))
+    assert module.display.distance_color(other) == (0.75, 0.5, 0.25)
+    assert other.spline_maker_curve_weight == 3
     for name, (scene_name, state, location, scale) in saved.items():
         obj = bpy.data.objects[name]
         assert [item.name for item in obj.users_scene] == [scene_name]

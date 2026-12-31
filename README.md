@@ -6,7 +6,7 @@ Draw straight edges and smooth arcs directly in the 3D Viewport. Edit a single v
 
 ![Spline header showing Bézier control handles over a blue mesh face](docs/images/blender-extensions/spline-feature-v2.png)
 
-**Version 1.2.4** · By **Pease Technology** · Tested on **Blender 5.2.5 LTS for Windows** with the Default and Industry Compatible keymaps. [Release notes](docs/releases/1.2.4.md) · [Validation scope](docs/TEST_PLAN.md#124-stable-promotion)
+**Version 1.2.5** · By **Pease Technology** · Tested on **Blender 5.2.5 LTS for Windows**. [Release notes](docs/releases/1.2.5.md) · [Validation scope](docs/TEST_PLAN.md#125-per-curve-color-and-weight)
 
 ## Quick start
 

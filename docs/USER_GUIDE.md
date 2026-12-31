@@ -1,12 +1,12 @@
 # Spline user guide
 
-This guide covers Spline **1.2.4**, verified on Blender **5.2.5 LTS for Windows**. The ZIP installs as **Spline** and uses the extension ID `spline_maker` for upgrades from earlier builds.
+This guide covers Spline **1.2.5**, verified on Blender **5.2.5 LTS for Windows**. The ZIP installs as **Spline** and uses the extension ID `spline_maker` for upgrades from earlier builds.
 
 Version **1.1.0** adds Circle Sides/Roll and shaded sidebar boxes. See the [test results](TEST_PLAN.md#110-circle-controls-sidebar-contrast-and-usage-information--2026-11-27) for the exact validation scope and remaining cases.
 
 ## Install or update
 
-Install an available release from [Blender Extensions](https://extensions.blender.org/add-ons/spline-maker/) or [GitHub releases](https://github.com/kielpease/BlenderSpline/releases). To install 1.2.4 from this checkout, use the local stable installer or build `dist/spline-1.2.4.zip`. [Build instructions](BUILD.md#build-and-validate)
+Install an available release from [Blender Extensions](https://extensions.blender.org/add-ons/spline-maker/) or [GitHub releases](https://github.com/kielpease/BlenderSpline/releases). To install 1.2.5 from this checkout, use the local stable installer or build `dist/spline-1.2.5.zip`. [Build instructions](BUILD.md#build-and-validate)
 
 In Blender, open **Edit → Preferences → Get Extensions**. From the top-right menu, choose **Install from Disk** and select the ZIP. Enable **Spline** under **Add-ons** if needed. If Blender reports an already-registered class during an upgrade, restart and check the installed version under **Add-ons** before enabling it again.
 
@@ -35,9 +35,15 @@ You can orbit, pan, or zoom during drawing. Click placement works best when you 
 
 Enable **Spline → Curve display → Distances**. Choose **All** to label every segment or **On Hover** to show a single measurement when the pointer is near a segment. In Object Mode, measurements cover selected Bézier curves. In Curve Edit Mode, they cover the visible segments of the curve you are editing. **Show Overlays** must be on.
 
-Straight spans show the distance between their anchors. Curved spans show an approximate length (marked **≈**) halfway along the curve. Labels use the selected **Spline color**, face the viewport, and follow the Scene Units settings, including unit scale. The measurements refer to the source path.
+Straight spans show the distance between their anchors. Curved spans show an approximate length (marked **≈**) halfway along the curve. Labels face the viewport and follow the Scene Units settings, including unit scale. The measurements refer to the source path.
 
-In Curve Edit Mode, changing **Direction wings (normals)** in one Spline sidebar applies the setting to the other 3D Viewports in the file, including other workspaces. Save the .blend to retain the setting. **Distances**, **All / On Hover**, **Bright spline overlay**, and **Spline color** already share their session settings across viewports.
+In Curve Edit Mode, changing **Direction wings (normals)** in one Spline sidebar applies the setting to the other 3D Viewports in the file, including other workspaces. Save the .blend to retain the setting. **Distances**, **All / On Hover**, and **Bright spline overlay** share their session settings across viewports.
+
+## Change a curve's display
+
+Select a Bézier curve in Object Mode or open **Edit Spline**. Under **Curve display**, choose its **Spline Color** and set **Spline Weight** in pixels. Weight defaults to **1 px**. Turn off **Use Spline Color** to use the Blender theme for the outline while keeping the weight. Distance labels use the object's chosen color when enabled and the default label color otherwise.
+
+These controls apply to the active curve object, including all paths attached to it, and are saved with the .blend. **Bright spline overlay** and Blender's **Show Overlays** control outline visibility. Selected objects in Object Mode keep Blender's selection outline. Deselect a curve to see its own overlay in Object Mode.
 
 ## Make a face from a closed outline
 

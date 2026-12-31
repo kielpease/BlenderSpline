@@ -3,13 +3,18 @@
 
 """Readable source-curve overlay and viewport display controls."""
 
+from collections import defaultdict
+
 import blf
 import bpy
 import gpu
 from bpy_extras.view3d_utils import location_3d_to_region_2d
+from gpu_extras.batch import batch_for_shader
 
 from .drawing_probe import draw_batch, refresh_plane_setting
 from . import measurements, segment_selection, region_selection
+
+DEFAULT_CURVE_COLOR = (0.65, 0.8, 0.95)
 
 _handler = None
 _native_handles = {}
@@ -97,27 +102,56 @@ def reset_native_handles():
 
 
 def draw_curves(context):
+    shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
     if context.mode == "OBJECT":
-        lines = []
+        batches = defaultdict(list)
         for obj in object_curves(context):
+            color = curve_line_color(context, obj)
+            if color is None:
+                continue
             projected = segment_selection.projected_segments(obj.data, obj.matrix_world,
                 lambda p: location_3d_to_region_2d(context.region, context.region_data, p), include_hidden=True)
-            lines.extend(p for _, edges in projected for edge in edges for p in edge)
-        shader = gpu.shader.from_builtin("UNIFORM_COLOR")
-        draw_batch(shader, "LINES", lines, (*context.window_manager.spline_maker_curve_color, 1.0))
+            batches[color, obj.spline_maker_curve_weight].extend(
+                p for _, edges in projected for edge in edges for p in edge)
+        for (color, weight), lines in batches.items():
+            draw_curve_lines(shader, lines, color, weight)
         return
+    obj = context.edit_object
     projected = segment_selection.viewport_segments(context)
     from .feasibility import active_mode
     if active_mode(context) is not None and segment_selection.composite(context):
         selected = region_selection.outline_keys(context)
     else:
-        selected = {key for key, a, b in segment_selection.segments(context.edit_object.data)
+        selected = {key for key, a, b in segment_selection.segments(obj.data)
                     if a.select_control_point and b.select_control_point}
-    plain = [p for key, edges in projected if key not in selected for edge in edges for p in edge]
+    color = curve_line_color(context, obj)
+    if color is not None:
+        plain = [p for key, edges in projected if key not in selected for edge in edges for p in edge]
+        draw_curve_lines(shader, plain, color, obj.spline_maker_curve_weight)
     chosen = [p for key, edges in projected if key in selected for edge in edges for p in edge]
-    shader = gpu.shader.from_builtin("UNIFORM_COLOR")
-    draw_batch(shader, "LINES", plain, (*context.window_manager.spline_maker_curve_color, 1.0))
-    draw_batch(shader, "LINES", chosen, (0.35, 0.72, 1.0, 1.0))
+    draw_curve_lines(shader, chosen, (0.35, 0.72, 1.0), obj.spline_maker_curve_weight)
+
+
+def curve_line_color(context, obj):
+    if obj.spline_maker_use_curve_color:
+        return tuple(obj.spline_maker_curve_color)
+    if obj.spline_maker_curve_weight == 1:
+        return None  # Blender already draws the native curve at its default weight.
+    theme = context.preferences.themes[0].view_3d
+    return tuple(theme.wire_edit if context.mode == "EDIT_CURVE" else theme.wire)
+
+
+def draw_curve_lines(shader, lines, color, weight):
+    if lines:
+        shader.bind()
+        shader.uniform_float("viewportSize", gpu.state.viewport_get()[2:])
+        shader.uniform_float("lineWidth", float(weight))
+        shader.uniform_float("color", (*color, 1.0))
+        batch_for_shader(shader, "LINES", {"pos": lines}).draw(shader)
+
+
+def distance_color(obj):
+    return tuple(obj.spline_maker_curve_color) if obj.spline_maker_use_curve_color else DEFAULT_CURVE_COLOR
 
 
 def distance_objects(context):
@@ -131,11 +165,12 @@ def draw_distances(context):
     region = context.region
     labels = []
     for obj in distance_objects(context):
+        color = distance_color(obj)
         for center, text in measurements.labels(obj, context.scene.unit_settings,
                                                  include_hidden=context.mode == "OBJECT"):
             pixel = location_3d_to_region_2d(region, context.region_data, center)
             if pixel is not None and 0 <= pixel.x < region.width and 0 <= pixel.y < region.height:
-                labels.append((pixel, text))
+                labels.append((pixel, text, color))
     draw_distance_labels(context, labels)
 
 
@@ -166,16 +201,17 @@ def draw_hover_distance(context, window_pixel):
     if label is None:
         return
     center, text = label
+    color = distance_color(obj)
     pixel = project(center)
     if pixel is not None:
         midpoint = (pixel.x + region.x, pixel.y + region.y)
         if pointer_in_viewport(context, midpoint) is not None:
-            draw_distance_labels(context, [(midpoint, text)])
+            draw_distance_labels(context, [(midpoint, text, color)])
             return
     # A visible stretch of a long segment can be hovered with its midpoint
     # outside the viewport. Keep the measurement alongside the pointer there.
     offset = 18 if pointer[1] + 30 < region.height else -18
-    draw_distance_labels(context, [((window_pixel[0], window_pixel[1] + offset), text)])
+    draw_distance_labels(context, [((window_pixel[0], window_pixel[1] + offset), text, color)])
 
 
 def draw_distance_labels(context, labels):
@@ -183,19 +219,19 @@ def draw_distance_labels(context, labels):
         return
     font = 0
     blf.size(font, max(12, round(13 * context.preferences.system.ui_scale)))
-    blf.color(font, *context.window_manager.spline_maker_curve_color, 1.0)
     positions, backgrounds = [], []
-    for (cx, cy), text in labels:
+    for (cx, cy), text, color in labels:
         width, height = blf.dimensions(font, text)
         x, y = cx - width * 0.5, cy - height * 0.5
-        positions.append((x, y, text))
+        positions.append((x, y, text, color))
         a, b = (x - 3, y - 3), (x + width + 3, y - 3)
         c, d = (b[0], y + height + 3), (a[0], y + height + 3)
         backgrounds.extend((a, b, c, a, c, d))
     shader = gpu.shader.from_builtin("UNIFORM_COLOR")
     draw_batch(shader, "TRIS", backgrounds, (0.09, 0.11, 0.14, 1.0))
-    for x, y, text in positions:
+    for x, y, text, color in positions:
         blf.position(font, x, y, 0)
+        blf.color(font, *color, 1.0)
         blf.draw(font, text)
 
 
@@ -258,6 +294,9 @@ class SPLINE_MAKER_OT_set_direction_wings(bpy.types.Operator):
 
 
 def draw_settings(layout, context):
+    from .curve_connections import selected_active_curve
+    from .vertex_selection import supported_curve
+
     layout.separator()
     layout.label(text="Curve display")
     if context.mode == "EDIT_CURVE":
@@ -266,14 +305,24 @@ def draw_settings(layout, context):
         row = layout.row()
         row.alignment = "LEFT"
         row.operator("spline_maker.set_direction_wings", icon=icon, emboss=False).visible = not visible
-    layout.prop(context.window_manager, "spline_maker_distances", text="Distances")
-    if context.window_manager.spline_maker_distances:
-        layout.row(align=True).prop(context.window_manager, "spline_maker_distance_mode", expand=True)
-    layout.prop(context.window_manager, "spline_maker_bright_curves", text="Bright spline overlay")
+    manager = context.window_manager
+    layout.prop(manager, "spline_maker_distances", text="Distances")
+    if manager.spline_maker_distances:
+        layout.row(align=True).prop(manager, "spline_maker_distance_mode", expand=True)
+    layout.prop(manager, "spline_maker_bright_curves", text="Bright spline overlay")
+    obj = context.edit_object if supported_curve(context) else selected_active_curve(context)
+    if obj is None:
+        return
     row = layout.row()
-    row.enabled = (context.window_manager.spline_maker_bright_curves
-                   or context.window_manager.spline_maker_distances)
-    row.prop(context.window_manager, "spline_maker_curve_color", text="Spline color")
+    row.enabled = manager.spline_maker_bright_curves or manager.spline_maker_distances
+    row.prop(obj, "spline_maker_use_curve_color")
+    row = layout.row()
+    row.enabled = obj.spline_maker_use_curve_color and (
+        manager.spline_maker_bright_curves or manager.spline_maker_distances)
+    row.prop(obj, "spline_maker_curve_color")
+    row = layout.row()
+    row.enabled = manager.spline_maker_bright_curves
+    row.prop(obj, "spline_maker_curve_weight")
 
 
 def register():
@@ -291,9 +340,17 @@ def register():
                ("HOVER", "On Hover", "Show only the distance of the nearest segment under the pointer")),
         default="ALL", options={"SKIP_SAVE"}, update=redraw,
     )
-    bpy.types.WindowManager.spline_maker_curve_color = bpy.props.FloatVectorProperty(
-        name="Spline color", subtype="COLOR", size=3, min=0, max=1,
-        default=(0.65, 0.8, 0.95), options={"SKIP_SAVE"}, update=redraw,
+    bpy.types.Object.spline_maker_use_curve_color = bpy.props.BoolProperty(
+        name="Use Spline Color", description="Use this curve object's custom viewport color",
+        default=True, update=redraw,
+    )
+    bpy.types.Object.spline_maker_curve_color = bpy.props.FloatVectorProperty(
+        name="Spline Color", description="Color of this curve object's overlay and distance labels",
+        subtype="COLOR", size=3, min=0, max=1, default=DEFAULT_CURVE_COLOR, update=redraw,
+    )
+    bpy.types.Object.spline_maker_curve_weight = bpy.props.IntProperty(
+        name="Spline Weight", description="Width of this curve object's viewport outline in pixels",
+        subtype="PIXEL", min=1, max=64, soft_max=12, default=1, update=redraw,
     )
     if not bpy.app.background:
         _handler = bpy.types.SpaceView3D.draw_handler_add(draw, (), "WINDOW", "POST_PIXEL")
@@ -309,11 +366,12 @@ def unregister():
         manager.property_unset("spline_maker_bright_curves")
         manager.property_unset("spline_maker_distances")
         manager.property_unset("spline_maker_distance_mode")
-        manager.property_unset("spline_maker_curve_color")
     del bpy.types.WindowManager.spline_maker_bright_curves
     del bpy.types.WindowManager.spline_maker_distances
     del bpy.types.WindowManager.spline_maker_distance_mode
-    del bpy.types.WindowManager.spline_maker_curve_color
+    del bpy.types.Object.spline_maker_use_curve_color
+    del bpy.types.Object.spline_maker_curve_color
+    del bpy.types.Object.spline_maker_curve_weight
     redraw(None, bpy.context)
 
 

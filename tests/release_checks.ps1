@@ -43,6 +43,20 @@ Assert-Rejected 'v99.0.0' 'tag mismatch'
 Assert-Rejected "$version" 'missing v prefix'
 Assert-Rejected "v$version-rc.1" 'prerelease tag'
 $count = 4
+Remove-Item -LiteralPath $archive
+New-TestArchive 'valid'
+$zip = [IO.Compression.ZipFile]::Open($archive, [IO.Compression.ZipArchiveMode]::Update)
+try {
+    $zip.GetEntry('__init__.py').Delete()
+    $encoding = [Text.Encoding]::GetEncoding(28591)
+    $source = $encoding.GetString([IO.File]::ReadAllBytes((Join-Path $sourceRoot '__init__.py')))
+    $newlines = if ($source.Contains("`r`n")) { "`n" } else { "`r`n" }
+    $bytes = $encoding.GetBytes(($source -replace '\r?\n', $newlines))
+    $entry = $zip.CreateEntry('__init__.py').Open()
+    try { $entry.Write($bytes, 0, $bytes.Length) } finally { $entry.Dispose() }
+} finally { $zip.Dispose() }
+& "$repoRoot/scripts/Check-Release.ps1" -Tag "v$version" -Archive $archive | Out-Null
+$count++
 foreach ($variant in @('wrong-id', 'wrong-version', 'wrong-metadata', 'missing-license', 'duplicate', 'extra')) {
     # Each generated file stays in this unique workspace test directory.
     Remove-Item -LiteralPath $archive

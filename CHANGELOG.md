@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.2.5 - 2026-12-31
 
-- Added the **Add Mesh** discovery tag to the extension manifest for the next package release.
+- Set a custom viewport color and line weight for each Bézier curve object. **Use Spline Color** toggles its custom color, and **Spline Weight** defaults to 1 px.
+- Added the **Add Mesh** discovery tag for finding Spline's **Add Face** workflow. [Release notes](docs/releases/1.2.5.md).
 
 ## 1.2.4 - 2026-12-13
 

@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "spline_maker"
-version = "1.2.4"
+version = "1.2.5"
 name = "Spline"
 tagline = "A simple and classic way to draw and edit Blender bezier curves"
 maintainer = "Pease Technology"
